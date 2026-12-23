@@ -15,6 +15,7 @@
   const repSeek = document.getElementById('klReplaySeek');
 
   let cfg = { workerUrl: '', room: 'main' };
+  let activeTicket = new URLSearchParams(location.search).get('ticket') || '';
   let ws = null;
   let drivers = new Map();
   let replayData = null;
@@ -90,10 +91,14 @@
       statusEl.textContent = 'Set workerUrl in live-config.json';
       return;
     }
-    const wsUrl = cfg.workerUrl.replace(/^http/i, 'ws').replace(/\/+$/, '') + `/ws?role=viewer&room=${encodeURIComponent(cfg.room || 'main')}`;
-    statusEl.textContent = 'Connecting to ' + cfg.workerUrl;
+    if (!activeTicket) {
+      statusEl.textContent = '🔒 Stream privado — gere um ticket OBS no painel local (wotanrace@gmail.com / horustriunfante@gmail.com) ou abra com ?ticket=...';
+      return;
+    }
+    const wsUrl = cfg.workerUrl.replace(/^http/i, 'ws').replace(/\/+$/, '') + `/ws?role=viewer&room=${encodeURIComponent(cfg.room || 'main')}&ticket=${encodeURIComponent(activeTicket)}`;
+    statusEl.textContent = 'Connecting private broadcast…';
     ws = new WebSocket(wsUrl);
-    ws.onopen = () => { statusEl.textContent = 'LIVE CONNECTED · 2s TV BUFFER (5Hz smooth)'; };
+    ws.onopen = () => { statusEl.textContent = '🔒 PRIVATE LIVE CONNECTED · 2s TV BUFFER (5Hz smooth)'; };
     ws.onclose = () => { statusEl.textContent = 'Disconnected — retrying in 4s…'; setTimeout(connect, 4000); };
     ws.onmessage = ev => {
       try {
@@ -116,9 +121,16 @@
   }
 
   async function loadLast10() {
-    if (!cfg.workerUrl) return;
+    if (!cfg.workerUrl || !activeTicket) {
+      l10ListEl.innerHTML = '<div style="color:#f59e0b;font-size:12px;">🔒 Replays privados. Abra com ?ticket=... (apenas wotanrace@gmail.com / horustriunfante@gmail.com).</div>';
+      return;
+    }
     const base = cfg.workerUrl.replace(/\/+$/, '');
-    const res = await fetch(`${base}/api/last10`);
+    const res = await fetch(`${base}/api/last10?ticket=${encodeURIComponent(activeTicket)}`);
+    if (!res.ok) {
+      l10ListEl.innerHTML = `<div style="color:#ef4444;font-size:12px;">Acesso negado (HTTP ${res.status}). Ticket expirado ou inválido.</div>`;
+      return;
+    }
     const data = await res.json();
     l10ListEl.innerHTML = (data.races || []).map(r =>
       `<button type="button" class="kl-l10-item" data-id="${esc(r.id)}"><strong>${esc(r.trackName)}</strong><br><small style="color:#8b98ae">${new Date(r.finishedAt).toLocaleString()} · ${r.driverCount} drivers</small></button>`
@@ -129,8 +141,9 @@
   }
 
   async function openReplay(id) {
+    if (!activeTicket) return;
     const base = cfg.workerUrl.replace(/\/+$/, '');
-    const data = await fetch(`${base}/api/last10/${encodeURIComponent(id)}`).then(r => r.json());
+    const data = await fetch(`${base}/api/last10/${encodeURIComponent(id)}?ticket=${encodeURIComponent(activeTicket)}`).then(r => r.json());
     replayData = data;
     replayCursor = 0;
     replayPlaying = true;
