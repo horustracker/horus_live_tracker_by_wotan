@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wotan Race // KHAN Live Broadcast (32 Slots)</title>
+  <link rel="stylesheet" href="live.css">
+</head>
+<body>
+  <header class="kl-head">
+    <div>
+      <h1><span>KHAN</span> LIVE TELEMETRY</h1>
+      <p id="klStatus">Connecting…</p>
+    </div>
+    <div class="kl-tabs">
+      <button type="button" id="btnTabLive" class="kl-tab is-active">LIVE (32)</button>
+      <button type="button" id="btnTabLast10" class="kl-tab">LAST 10</button>
+    </div>
+  </header>
+
+  <main id="viewLive" class="kl-grid">
+    <section class="kl-card kl-map-wrap">
+      <div class="kl-card-head">
+        <strong id="klTrackTitle">Waiting live race…</strong>
+        <span id="klCounters">0/32 active · 0 standby · 0 viewers</span>
+      </div>
+      <canvas id="klMap" width="900" height="540"></canvas>
+    </section>
+    <aside class="kl-card">
+      <div class="kl-card-head">
+        <strong>ACTIVE GRID (PRIORITY ORDER)</strong>
+        <span class="kl-legend">KHAN &gt; TOP 100 &gt; PRE-KHAN</span>
+      </div>
+      <div id="klBoard" class="kl-board"></div>
+    </aside>
+  </main>
+
+  <main id="viewLast10" class="kl-last10" hidden>
+    <div class="kl-card">
+      <div class="kl-card-head"><strong>LAST 10 RECORDED RACES (CIRCULAR BUFFER)</strong></div>
+      <div id="klLast10List" class="kl-l10-list"></div>
+    </div>
+    <div class="kl-card kl-map-wrap">
+      <div class="kl-card-head">
+        <strong id="klReplayTitle">Select a race to replay</strong>
+        <button type="button" id="btnReplayPlay" class="kl-tab" disabled>▶ PLAY</button>
+      </div>
+      <canvas id="klReplayMap" width="900" height="460"></canvas>
+      <input type="range" id="klReplaySeek" min="0" max="100" value="0" style="width:100%;">
+    </div>
+  </main>
+
+  <script src="live.js"></script>
+</body>
+</html>
