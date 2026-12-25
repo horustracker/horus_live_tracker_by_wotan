@@ -16,6 +16,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
 body {
   background: radial-gradient(circle at top center, #18102d 0%, var(--bg) 55%);
   color: var(--txt);

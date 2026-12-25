@@ -42,9 +42,9 @@
     let followSelected = false;
 
     const cam2d = {
-      cx: opts.modeKey === 'outerRingMap' ? -80 : -350,
-      cy: opts.modeKey === 'outerRingMap' ? -300 : -150,
-      zoom: opts.modeKey === 'outerRingMap' ? 0.42 : 0.25,
+      cx: opts.modeKey === 'outerRingMap' ? -80 : -650,
+      cy: opts.modeKey === 'outerRingMap' ? -300 : 480,
+      zoom: opts.modeKey === 'outerRingMap' ? 0.33 : 0.125,
     };
 
     const gl3d = new window.HorusWebGL3D(canvas3d, {
@@ -312,9 +312,8 @@
     }
 
     function worldTo2DScreen(wx, wy, cw, ch) {
-      const mpp = mapMeta.metersPerPx;
-      // Scale world meters -> screen pixels relative to cam2d center
-      const pxPerM = cam2d.zoom / (mpp / 3.8177); // keeps zoom intuitive across crop scales
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pxPerM = cam2d.zoom * dpr;
       return {
         x: cw * 0.5 + (wx - cam2d.cx) * pxPerM,
         y: ch * 0.5 - (wy - cam2d.cy) * pxPerM,
@@ -498,10 +497,8 @@
       if (btnFollow) btnFollow.classList.remove('is-primary');
 
       if (viewMode === '2d') {
-        const pxPerM = cam2d.zoom / (mapMeta.metersPerPx / 3.8177);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        cam2d.cx -= (dx * dpr) / pxPerM;
-        cam2d.cy += (dy * dpr) / pxPerM;
+        cam2d.cx -= dx / cam2d.zoom;
+        cam2d.cy += dy / cam2d.zoom;
       } else {
         if (ev.shiftKey || dragging.btn === 2) {
           const sp = Math.max(0.4, gl3d.cam.dist * 0.0014);
@@ -530,9 +527,9 @@
     if (btnReset) {
       btnReset.addEventListener('click', () => {
         followSelected = false;
-        cam2d.cx = opts.modeKey === 'outerRingMap' ? -80 : -350;
-        cam2d.cy = opts.modeKey === 'outerRingMap' ? -300 : -150;
-        cam2d.zoom = opts.modeKey === 'outerRingMap' ? 0.42 : 0.25;
+        cam2d.cx = opts.modeKey === 'outerRingMap' ? -80 : -650;
+        cam2d.cy = opts.modeKey === 'outerRingMap' ? -300 : 480;
+        cam2d.zoom = opts.modeKey === 'outerRingMap' ? 0.33 : 0.125;
         gl3d.cam.targetX = opts.modeKey === 'outerRingMap' ? -80 : -300;
         gl3d.cam.targetY = opts.modeKey === 'outerRingMap' ? -300 : -150;
         gl3d.cam.targetZ = 14;
