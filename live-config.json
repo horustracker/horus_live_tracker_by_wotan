@@ -3,6 +3,7 @@
   "appsScriptUrl": "https://script.google.com/macros/s/AKfycbz_0RRAwsRq3jG3UlBWY3poXK7LUMGs9nHGmEaozK_zJtQ6xe5ByP2-VlBMI7mhOho7Yw/exec",
   "room": "main",
   "defaultMaxSlots": 32,
+  "portalUrl": "https://horus-live-tracker.pages.dev/",
   "portalName": "Horus Live Tracker // KHAN Live",
   "repo": "horustracker/horus_live_tracker_by_wotan"
 }
