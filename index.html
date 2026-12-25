@@ -56,18 +56,28 @@
 
           <div id="lockOverlay" class="hl-lock-overlay" hidden>
             <form id="ownerUnlockForm" class="hl-lock-card">
-              <h3>PRIVATE HORUS STREAM // OWNER LOCK</h3>
-              <p>O stream bruto de telemetria ao vivo é exclusivo para <strong>wotanrace@gmail.com</strong> e <strong>horustriunfante@gmail.com</strong>. Desbloqueie com sua Owner Admin Key ou Apps Script Session Token.</p>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h3>OWNER AUTH // HORUS STREAM</h3>
+                <button type="button" id="btnCloseOwnerModal" class="hl-btn is-sm">✕</button>
+              </div>
+              <p>Entre com seu Login &amp; Senha Owner (<code>wotanrace@gmail.com</code> / <code>horustriunfante@gmail.com</code>) para acesso completo.</p>
               <label class="hl-field">
-                <span>Owner Admin Key (Cloudflare ADMIN_API_KEY)</span>
-                <input id="ownerAdminKeyInput" type="password" class="hl-input" placeholder="Cole sua Admin API Key">
+                <span>Login / Email</span>
+                <input id="ownerUserInput" type="text" class="hl-input" placeholder="horustriunfante@gmail.com">
               </label>
               <label class="hl-field">
-                <span>OU Apps Script Session Token</span>
-                <input id="ownerSessionInput" type="password" class="hl-input" placeholder="Opcional se já usar Admin Key">
+                <span>Senha</span>
+                <input id="ownerPassInput" type="password" class="hl-input" placeholder="••••••••">
               </label>
+              <details style="font-size:11px;color:var(--muted);">
+                <summary style="cursor:pointer;">Ou usar Admin API Key / Session Token</summary>
+                <div style="display:grid;gap:6px;margin-top:6px;">
+                  <input id="ownerAdminKeyInput" type="password" class="hl-input" placeholder="Admin API Key">
+                  <input id="ownerSessionInput" type="password" class="hl-input" placeholder="Apps Script Session Token">
+                </div>
+              </details>
               <div id="ownerUnlockMsg" class="hl-msg" hidden></div>
-              <button type="submit" class="hl-btn is-primary">DESBLOQUEAR STREAM LIVE →</button>
+              <button type="submit" class="hl-btn is-primary">DESBLOQUEAR OWNER STREAM →</button>
             </form>
           </div>
         </div>

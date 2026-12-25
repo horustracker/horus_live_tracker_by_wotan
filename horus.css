@@ -364,6 +364,11 @@ a { color: inherit; text-decoration: none; }
 }
 .hl-modal-backdrop[hidden] { display: none; }
 
+body.is-embed { background: #07060f; }
+body.is-embed .hl-topbar { display: none !important; }
+body.is-embed .hl-wrap { padding: 8px; max-width: none; }
+body.is-embed .hl-stage { height: 540px; }
+
 @media (max-width: 1060px) {
   .hl-layout, .hl-grid-2, .hl-grid-3 { grid-template-columns: 1fr; }
   .hl-stage { height: 500px; }

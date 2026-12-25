@@ -3,114 +3,152 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Control // Horus Live API Keys &amp; 32-Slot Limiter</title>
+  <meta name="robots" content="noindex, nofollow">
+  <title>Restricted Admin // Horus Live Control</title>
   <link rel="stylesheet" href="../horus.css">
 </head>
 <body>
-  <header class="hl-topbar">
-    <div class="hl-brand">
-      <div class="hl-dot"></div>
-      <div>
-        <h1>HORUS ADMIN CONTROL // <span>API KEYS &amp; 32-SLOT LIMITER</span></h1>
-        <small>Owner Accounts: wotanrace@gmail.com / horustriunfante@gmail.com</small>
-      </div>
-    </div>
-    <nav class="hl-nav">
-      <a href="../">FULL BAYVIEW (2D/3D)</a>
-      <a href="../outer-ring/">OUTER RING · GOAT (2D/3D)</a>
-      <a href="../api-keys/">API KEYS (DRIVE DB)</a>
-      <a href="./" class="is-active">ADMIN CONTROL</a>
-    </nav>
-    <div class="hl-authbar">
-      <span id="adminAuthPill" class="hl-pill is-locked">CHECKING…</span>
-    </div>
-  </header>
-
-  <main class="hl-wrap">
-    <div id="adminMsg" class="hl-msg" hidden></div>
-
-    <div id="adminMintedBanner" class="hl-card" style="border-color:var(--green);" hidden>
-      <div class="hl-card-head">
-        <h2 style="color:var(--green);">API KEY IMPRESSA PELO ADMIN</h2>
-        <button type="button" id="btnCopyAdminSecret" class="hl-btn is-primary is-sm">COPIAR</button>
-      </div>
-      <code id="adminMintedSecret" style="font-size:14px;padding:8px 12px;background:#0a0914;border:1px solid #2e254d;border-radius:8px;color:#fde68a;word-break:break-all;"></code>
-    </div>
-
-    <section class="hl-grid-3">
-      <form id="adminUnlockForm" class="hl-card">
-        <h2>OWNER UNLOCK</h2>
-        <label class="hl-field"><span>Admin API Key</span><input id="adminKeyInput" type="password" class="hl-input" placeholder="ADMIN_API_KEY"></label>
-        <label class="hl-field"><span>Owner Apps Script Session (opcional)</span><input id="adminSessionInput" type="password" class="hl-input" placeholder="sessionToken"></label>
-        <button type="submit" class="hl-btn is-primary">DESBLOQUEAR PAINEL →</button>
-      </form>
-
-      <form id="adminCfgForm" class="hl-card">
-        <h2>LIVE SERVER LIMITER (MAX 32)</h2>
-        <div class="hl-grid-3">
-          <label class="hl-field"><span>Max Slots (1..32)</span><input id="cfgMaxSlots" type="number" min="1" max="32" value="32" class="hl-input"></label>
-          <label class="hl-field"><span>Batch ms</span><input id="cfgBatchMs" type="number" min="500" max="10000" step="250" value="2000" class="hl-input"></label>
-          <label class="hl-field"><span>Hz</span><input id="cfgSampleHz" type="number" min="1" max="20" value="5" class="hl-input"></label>
+  <section id="adminGateWrap" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;">
+    <form id="adminLoginForm" class="hl-card" style="width:min(420px,100%);padding:22px;border-color:rgba(168,85,247,.55);">
+      <div class="hl-brand" style="margin-bottom:6px;">
+        <div class="hl-dot"></div>
+        <div>
+          <h1>HORUS ADMIN // <span>RESTRICTED</span></h1>
+          <small>Closed Access · Login &amp; Password Required</small>
         </div>
-        <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><input id="cfgRequireKey" type="checkbox" checked> Exigir API Key única por navegador</label>
-        <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><input id="cfgOnlyInRace" type="checkbox"> Aceitar somente durante corrida (desmarque p/ Free Roam)</label>
-        <button type="submit" class="hl-btn is-gold">SALVAR LIMITER LIVE</button>
-      </form>
-
-      <form id="adminMintForm" class="hl-card">
-        <h2>IMPRIMIR API KEY (ADMIN)</h2>
-        <label class="hl-field"><span>Nickname do Piloto</span><input id="adminMintNick" type="text" class="hl-input" placeholder="Ex: WotanChrome"></label>
-        <div class="hl-grid-2">
-          <label class="hl-field"><span>Rótulo</span><input id="adminMintLabel" type="text" class="hl-input" placeholder="Test Chrome"></label>
-          <label class="hl-field"><span>Browser</span>
-            <select id="adminMintBrowser" class="hl-select">
-              <option value="chrome">Chrome</option>
-              <option value="firefox">Firefox</option>
-              <option value="any">Any</option>
-            </select>
-          </label>
+      </div>
+      <div id="gateMsg" class="hl-msg" hidden></div>
+      <label class="hl-field">
+        <span>Admin Login / Email</span>
+        <input id="gateUsername" type="text" class="hl-input" placeholder="horustriunfante@gmail.com" autocomplete="username" required>
+      </label>
+      <label class="hl-field">
+        <span>Password</span>
+        <input id="gatePassword" type="password" class="hl-input" placeholder="••••••••••••" autocomplete="current-password" required>
+      </label>
+      <button type="submit" class="hl-btn is-primary" style="padding:10px 14px;">SIGN IN TO ADMIN →</button>
+      <details style="font-size:11px;color:var(--muted);margin-top:4px;">
+        <summary style="cursor:pointer;">Opções avançadas (Session / Admin Key)</summary>
+        <div style="display:grid;gap:8px;margin-top:8px;">
+          <label class="hl-field"><span>Admin API Key</span><input id="gateAdminKey" type="password" class="hl-input" placeholder="Bearer ADMIN_API_KEY"></label>
+          <label class="hl-field"><span>Owner Apps Script Session</span><input id="gateSessionTok" type="password" class="hl-input" placeholder="sessionToken"></label>
+          <button type="button" id="btnAltUnlock" class="hl-btn">ENTRAR COM CHAVE / SESSION →</button>
         </div>
-        <button type="submit" class="hl-btn is-primary">IMPRIMIR CHAVE →</button>
-      </form>
-    </section>
+      </details>
+      <a href="../" style="font-size:11px;color:#c084fc;text-align:center;margin-top:4px;">← Voltar para Bayview Live Display</a>
+    </form>
+  </section>
 
-    <section class="hl-card">
-      <div class="hl-card-head">
-        <h2>SLOTS ATIVOS AGORA NO STREAM (MAX 32)</h2>
-      </div>
-      <div class="hl-table-wrap">
-        <table class="hl-table">
-          <thead><tr><th>Slot</th><th>Nick</th><th>Tier</th><th>Key ID</th><th>Modo</th><th>Ação</th></tr></thead>
-          <tbody id="activeSlotsBody"><tr><td colspan="6" style="color:var(--muted);">Aguardando autenticação Owner…</td></tr></tbody>
-        </table>
-      </div>
-    </section>
+  <div id="adminWorkspace" hidden></div>
 
-    <section class="hl-card">
-      <div class="hl-card-head">
-        <h2>API KEYS NO CLOUDFLARE WORKER (BROWSER LOCKS + REVOGAÇÃO INSTANTÂNEA)</h2>
+  <template id="adminDashboardTpl">
+    <header class="hl-topbar">
+      <div class="hl-brand">
+        <div class="hl-dot"></div>
+        <div>
+          <h1>HORUS ADMIN CONTROL // <span>API KEYS &amp; 32-SLOT LIMITER</span></h1>
+          <small>Authenticated Session · wotanrace@gmail.com / horustriunfante@gmail.com</small>
+        </div>
       </div>
-      <div class="hl-table-wrap">
-        <table class="hl-table">
-          <thead><tr><th>Key ID</th><th>Chave</th><th>Nick</th><th>Rótulo / Browser</th><th>Install Lock</th><th>Status</th><th>Ações</th></tr></thead>
-          <tbody id="workerKeysBody"><tr><td colspan="7" style="color:var(--muted);">Aguardando autenticação Owner…</td></tr></tbody>
-        </table>
+      <nav class="hl-nav">
+        <a href="../">FULL BAYVIEW (2D/3D)</a>
+        <a href="../outer-ring/">OUTER RING · GOAT (2D/3D)</a>
+        <a href="../api-keys/">API KEYS (DRIVE DB)</a>
+        <a href="./" class="is-active">ADMIN CONTROL</a>
+      </nav>
+      <div class="hl-authbar">
+        <span id="adminAuthPill" class="hl-pill is-live">AUTHENTICATED</span>
+        <button type="button" id="btnAdminLogout" class="hl-btn is-danger is-sm">LOGOUT</button>
       </div>
-    </section>
+    </header>
 
-    <section class="hl-card">
-      <div class="hl-card-head">
-        <h2>BANCO PRIVADO GOOGLE DRIVE (APPS SCRIPT SYNC)</h2>
-        <span id="driveDbInfo" style="font-size:11.5px;color:var(--muted);">Informe seu Owner Apps Script Session Token no desbloqueio para espelhar a planilha secreta.</span>
+    <main class="hl-wrap">
+      <div id="adminMsg" class="hl-msg" hidden></div>
+
+      <div id="adminMintedBanner" class="hl-card" style="border-color:var(--green);" hidden>
+        <div class="hl-card-head">
+          <h2 style="color:var(--green);">API KEY IMPRESSA PELO ADMIN</h2>
+          <button type="button" id="btnCopyAdminSecret" class="hl-btn is-primary is-sm">COPIAR</button>
+        </div>
+        <code id="adminMintedSecret" style="font-size:14px;padding:8px 12px;background:#0a0914;border:1px solid #2e254d;border-radius:8px;color:#fde68a;word-break:break-all;"></code>
       </div>
-      <div class="hl-table-wrap">
-        <table class="hl-table">
-          <thead><tr><th>Key ID</th><th>Chave</th><th>Nick</th><th>Email</th><th>Install Lock</th><th>Status</th><th>Ações</th></tr></thead>
-          <tbody id="driveKeysBody"><tr><td colspan="7" style="color:var(--muted);">Opcional: insira sessionToken de wotanrace@gmail.com / horustriunfante@gmail.com para listar Drive DB aqui.</td></tr></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
+
+      <section class="hl-grid-3">
+        <form id="adminCfgForm" class="hl-card">
+          <h2>LIVE SERVER LIMITER (MAX 32)</h2>
+          <div class="hl-grid-3">
+            <label class="hl-field"><span>Max Slots (1..32)</span><input id="cfgMaxSlots" type="number" min="1" max="32" value="32" class="hl-input"></label>
+            <label class="hl-field"><span>Batch ms</span><input id="cfgBatchMs" type="number" min="500" max="10000" step="250" value="2000" class="hl-input"></label>
+            <label class="hl-field"><span>Hz</span><input id="cfgSampleHz" type="number" min="1" max="20" value="5" class="hl-input"></label>
+          </div>
+          <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><input id="cfgPublicDisplay" type="checkbox" checked> Display Público ativo (Horus &amp; Wotan Race)</label>
+          <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><input id="cfgRequireKey" type="checkbox" checked> Exigir API Key única por navegador</label>
+          <label style="display:flex;gap:8px;align-items:center;font-size:12px;"><input id="cfgOnlyInRace" type="checkbox"> Aceitar somente durante corrida (off = Free Roam + Race)</label>
+          <button type="submit" class="hl-btn is-gold">SALVAR LIMITER LIVE</button>
+        </form>
+
+        <form id="adminMintForm" class="hl-card">
+          <h2>IMPRIMIR API KEY (ADMIN)</h2>
+          <label class="hl-field"><span>Nickname do Piloto</span><input id="adminMintNick" type="text" class="hl-input" placeholder="Ex: WotanChrome"></label>
+          <div class="hl-grid-2">
+            <label class="hl-field"><span>Rótulo</span><input id="adminMintLabel" type="text" class="hl-input" placeholder="Test Chrome"></label>
+            <label class="hl-field"><span>Browser</span>
+              <select id="adminMintBrowser" class="hl-select">
+                <option value="chrome">Chrome</option>
+                <option value="firefox">Firefox</option>
+                <option value="any">Any</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit" class="hl-btn is-primary">IMPRIMIR CHAVE →</button>
+        </form>
+
+        <form id="adminPassForm" class="hl-card">
+          <h2>ALTERAR SENHA ADMIN</h2>
+          <label class="hl-field"><span>Nova Senha (mín. 6 caracteres)</span><input id="newAdminPass" type="password" class="hl-input" minlength="6" required placeholder="Nova senha"></label>
+          <label class="hl-field"><span>Confirmar Nova Senha</span><input id="confirmAdminPass" type="password" class="hl-input" minlength="6" required placeholder="Repita a senha"></label>
+          <button type="submit" class="hl-btn is-primary">ATUALIZAR SENHA →</button>
+        </form>
+      </section>
+
+      <section class="hl-card">
+        <div class="hl-card-head">
+          <h2>SLOTS ATIVOS AGORA NO STREAM (MAX 32)</h2>
+        </div>
+        <div class="hl-table-wrap">
+          <table class="hl-table">
+            <thead><tr><th>Slot</th><th>Nick</th><th>Tier</th><th>Key ID</th><th>Modo</th><th>Ação</th></tr></thead>
+            <tbody id="activeSlotsBody"><tr><td colspan="6" style="color:var(--muted);">Carregando slots…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="hl-card">
+        <div class="hl-card-head">
+          <h2>API KEYS NO CLOUDFLARE WORKER (BROWSER LOCKS + REVOGAÇÃO INSTANTÂNEA)</h2>
+        </div>
+        <div class="hl-table-wrap">
+          <table class="hl-table">
+            <thead><tr><th>Key ID</th><th>Chave</th><th>Nick</th><th>Rótulo / Browser</th><th>Install Lock</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="workerKeysBody"><tr><td colspan="7" style="color:var(--muted);">Carregando chaves…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="hl-card">
+        <div class="hl-card-head">
+          <h2>BANCO PRIVADO GOOGLE DRIVE (APPS SCRIPT SYNC)</h2>
+          <span id="driveDbInfo" style="font-size:11.5px;color:var(--muted);">Opcional: entre com sessionToken Owner para espelhar Drive DB.</span>
+        </div>
+        <div class="hl-table-wrap">
+          <table class="hl-table">
+            <thead><tr><th>Key ID</th><th>Chave</th><th>Nick</th><th>Email</th><th>Install Lock</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="driveKeysBody"><tr><td colspan="7" style="color:var(--muted);">Sem Apps Script sessionToken na sessão atual.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </template>
 
   <script src="../js/horus-admin.js"></script>
   <script>

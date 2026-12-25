@@ -6,6 +6,9 @@
   const STORAGE_ADMINKEY = 'horus_owner_admin_key_v1';
 
   async function initHorusMapPage(pageOpts) {
+    if (new URLSearchParams(location.search).get('embed') === '1') {
+      document.body.classList.add('is-embed');
+    }
     const opts = Object.assign({
       modeKey: 'fullMap',     // 'fullMap' or 'outerRingMap'
       assetBase: './',        // './' or '../'
@@ -82,11 +85,14 @@
       return '';
     }
 
+    let publicDisplayAllowed = true;
+
     async function refreshSummary() {
       try {
         const r = await fetch(`${cfg.workerUrl}/api/summary?room=${encodeURIComponent(cfg.room || 'main')}`, { cache: 'no-store' });
         if (r.ok) {
           const s = await r.json();
+          publicDisplayAllowed = s.publicDisplay !== false;
           slotPill.textContent = `SLOTS ${s.activeCount || 0} / ${s.maxSlots || 32}`;
           slotPill.className = s.activeCount > 0 ? 'hl-pill is-live' : 'hl-pill';
         }
@@ -96,7 +102,7 @@
     function connectStream() {
       if (wsTimer) { clearTimeout(wsTimer); wsTimer = null; }
       const ticket = getTicket();
-      if (!ticket) {
+      if (!ticket && !publicDisplayAllowed) {
         connPill.textContent = 'LOCKED · OWNER AUTH';
         connPill.className = 'hl-pill is-locked';
         lockOverlay.hidden = false;
@@ -104,10 +110,11 @@
       }
       lockOverlay.hidden = true;
       if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
-      const wsUrl = cfg.workerUrl.replace(/^http/i, 'ws') + `/ws?role=viewer&room=${encodeURIComponent(cfg.room || 'main')}&ticket=${encodeURIComponent(ticket)}`;
+      const authParam = ticket ? `&ticket=${encodeURIComponent(ticket)}` : '&display=1';
+      const wsUrl = cfg.workerUrl.replace(/^http/i, 'ws') + `/ws?role=viewer&room=${encodeURIComponent(cfg.room || 'main')}${authParam}`;
       ws = new WebSocket(wsUrl);
       ws.onopen = () => {
-        connPill.textContent = 'LIVE WS CONNECTED';
+        connPill.textContent = ticket ? 'OWNER LIVE WS' : 'DISPLAY LIVE';
         connPill.className = 'hl-pill is-live';
       };
       ws.onmessage = ev => {
@@ -553,11 +560,11 @@
       });
     }
 
-    // Owner Unlock modal & overlay form logic (supports Owner Admin Key or Apps Script sessionToken)
-    async function exchangeOwnerAuth(payload) {
+    // Owner Unlock modal & overlay form logic (Login+Password, Admin Key, or Apps Script sessionToken)
+    async function exchangeOwnerAuth(payload, endpoint = '/api/broadcast/auth') {
       const statusBox = document.getElementById('ownerUnlockMsg');
       try {
-        const r = await fetch(`${cfg.workerUrl}/api/broadcast/auth?room=${encodeURIComponent(cfg.room || 'main')}`, {
+        const r = await fetch(`${cfg.workerUrl}${endpoint}?room=${encodeURIComponent(cfg.room || 'main')}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
@@ -572,13 +579,15 @@
           return false;
         }
         localStorage.setItem(STORAGE_TICKET_KEY, JSON.stringify({ ticket: d.ticket, email: d.email, expiresAt: d.expiresAt }));
-        if (payload.adminKey) localStorage.setItem(STORAGE_ADMINKEY, payload.adminKey);
+        if (payload.adminKey) sessionStorage.setItem(STORAGE_ADMINKEY, payload.adminKey);
         if (statusBox) {
           statusBox.hidden = false;
           statusBox.className = 'hl-msg is-ok';
           statusBox.textContent = `Liberado como ${d.email}! Conectando stream ao vivo…`;
         }
         if (adminAuthModal) adminAuthModal.hidden = true;
+        lockOverlay.hidden = true;
+        if (ws) { try { ws.close(); } catch (_) {} ws = null; }
         connectStream();
         return true;
       } catch (err) {
@@ -595,13 +604,19 @@
     if (unlockForm) {
       unlockForm.addEventListener('submit', ev => {
         ev.preventDefault();
-        const adminKey = (document.getElementById('ownerAdminKeyInput') || {}).value || '';
-        const sessionTok = (document.getElementById('ownerSessionInput') || {}).value || localStorage.getItem(STORAGE_SESSION_KEY) || '';
+        const uname = ((document.getElementById('ownerUserInput') || {}).value || '').trim();
+        const upass = (document.getElementById('ownerPassInput') || {}).value || '';
+        const adminKey = ((document.getElementById('ownerAdminKeyInput') || {}).value || '').trim();
+        if (uname && upass) {
+          exchangeOwnerAuth({ username: uname, password: upass }, '/api/broadcast/login');
+          return;
+        }
+        const sessionTok = ((document.getElementById('ownerSessionInput') || {}).value || localStorage.getItem(STORAGE_SESSION_KEY) || '').trim();
         exchangeOwnerAuth({
-          adminKey: adminKey.trim(),
-          sessionToken: sessionTok.trim(),
+          adminKey,
+          sessionToken: sessionTok,
           email: 'horustriunfante@gmail.com',
-        });
+        }, '/api/broadcast/auth');
       });
     }
     const openAuthBtn = document.getElementById('btnOpenOwnerAuth');
@@ -610,11 +625,17 @@
         lockOverlay.hidden = false;
       });
     }
+    const closeAuthBtn = document.getElementById('btnCloseOwnerModal');
+    if (closeAuthBtn) {
+      closeAuthBtn.addEventListener('click', () => {
+        if (publicDisplayAllowed || getTicket()) lockOverlay.hidden = true;
+      });
+    }
 
     // Auto-unlock if owner already stored admin key or Apps Script session
     if (!getTicket()) {
       const savedSess = localStorage.getItem(STORAGE_SESSION_KEY) || '';
-      const savedAdmin = localStorage.getItem(STORAGE_ADMINKEY) || '';
+      const savedAdmin = sessionStorage.getItem(STORAGE_ADMINKEY) || localStorage.getItem(STORAGE_ADMINKEY) || '';
       if (savedSess || savedAdmin) {
         await exchangeOwnerAuth({ sessionToken: savedSess, adminKey: savedAdmin });
       }

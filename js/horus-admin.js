@@ -12,22 +12,23 @@
   async function initHorusAdminPage() {
     const cfg = await (await fetch('../live-config.json', { cache: 'no-store' })).json();
     const apiUrl = cfg.appsScriptUrl;
-    const msgEl = document.getElementById('adminMsg');
-    const authPill = document.getElementById('adminAuthPill');
-    const workerKeysBody = document.getElementById('workerKeysBody');
-    const driveKeysBody = document.getElementById('driveKeysBody');
-    const activeSlotsBody = document.getElementById('activeSlotsBody');
-    const mintedBanner = document.getElementById('adminMintedBanner');
-    const mintedSecretEl = document.getElementById('adminMintedSecret');
 
-    function showMsg(txt, err = false) {
-      msgEl.hidden = false;
-      msgEl.className = 'hl-msg ' + (err ? 'is-err' : 'is-ok');
-      msgEl.textContent = txt;
+    const gateWrap = document.getElementById('adminGateWrap');
+    const workspace = document.getElementById('adminWorkspace');
+    const gateMsg = document.getElementById('gateMsg');
+    const tpl = document.getElementById('adminDashboardTpl');
+
+    let pollTimer = null;
+    let mounted = false;
+
+    function showGateError(txt) {
+      gateMsg.hidden = false;
+      gateMsg.className = 'hl-msg is-err';
+      gateMsg.textContent = txt;
     }
 
     function getAdminKey() {
-      return localStorage.getItem(STORAGE_ADMINKEY) || '';
+      return sessionStorage.getItem(STORAGE_ADMINKEY) || localStorage.getItem(STORAGE_ADMINKEY) || '';
     }
 
     function getTicket() {
@@ -59,26 +60,129 @@
       return { status: r.status, data: await r.json().catch(() => ({ ok: false })) };
     }
 
-    async function loadAll() {
+    function lockScreen() {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      mounted = false;
+      workspace.innerHTML = '';
+      workspace.hidden = true;
+      gateWrap.hidden = false;
+    }
+
+    function mountDashboard() {
+      if (mounted) return;
+      mounted = true;
+      workspace.innerHTML = '';
+      workspace.appendChild(tpl.content.cloneNode(true));
+      gateWrap.hidden = true;
+      workspace.hidden = false;
+
+      const msgEl = document.getElementById('adminMsg');
+      const mintedBanner = document.getElementById('adminMintedBanner');
+      const mintedSecretEl = document.getElementById('adminMintedSecret');
+
+      const showMsg = (txt, err = false) => {
+        msgEl.hidden = false;
+        msgEl.className = 'hl-msg ' + (err ? 'is-err' : 'is-ok');
+        msgEl.textContent = txt;
+      };
+
+      document.getElementById('btnAdminLogout').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_TICKET_KEY);
+        localStorage.removeItem(STORAGE_ADMINKEY);
+        sessionStorage.removeItem(STORAGE_ADMINKEY);
+        lockScreen();
+      });
+
+      document.getElementById('adminCfgForm').addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const payload = {
+          maxSlots: Number(document.getElementById('cfgMaxSlots').value || 32),
+          batchMs: Number(document.getElementById('cfgBatchMs').value || 2000),
+          sampleHz: Number(document.getElementById('cfgSampleHz').value || 5),
+          publicDisplay: document.getElementById('cfgPublicDisplay').checked,
+          requireApiKey: document.getElementById('cfgRequireKey').checked,
+          onlyInRace: document.getElementById('cfgOnlyInRace').checked,
+        };
+        const r = await callWorker('/api/broadcast/config', 'POST', payload);
+        if (r.data && r.data.ok) {
+          showMsg(`Config live salva! Max Slots: ${r.data.config.maxSlots} · Display Público: ${r.data.config.publicDisplay}`);
+          await refreshTables(showMsg);
+        } else {
+          showMsg((r.data && r.data.error) || 'Falha ao atualizar config.', true);
+        }
+      });
+
+      document.getElementById('adminMintForm').addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const nickname = document.getElementById('adminMintNick').value.trim();
+        const label = document.getElementById('adminMintLabel').value.trim() || 'Admin Key';
+        const browserHint = document.getElementById('adminMintBrowser').value;
+        const r = await callWorker('/api/broadcast/keys/mint', 'POST', { nickname, label, browserHint });
+        if (r.data && r.data.ok && r.data.apiKey) {
+          mintedBanner.hidden = false;
+          mintedSecretEl.textContent = r.data.apiKey;
+          showMsg(`API Key ${r.data.record && r.data.record.key_id} impressa para ${nickname || 'Driver'} (${browserHint}).`);
+          await refreshTables(showMsg);
+        } else {
+          showMsg((r.data && r.data.error) || 'Erro ao imprimir API Key.', true);
+        }
+      });
+
+      document.getElementById('adminPassForm').addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const p1 = document.getElementById('newAdminPass').value;
+        const p2 = document.getElementById('confirmAdminPass').value;
+        if (p1 !== p2) {
+          showMsg('Senhas não conferem.', true);
+          return;
+        }
+        const r = await callWorker('/api/broadcast/set-password', 'POST', { newPassword: p1 });
+        if (r.data && r.data.ok) {
+          document.getElementById('newAdminPass').value = '';
+          document.getElementById('confirmAdminPass').value = '';
+          showMsg(r.data.message || 'Senha atualizada!');
+        } else {
+          showMsg((r.data && r.data.error) || 'Erro ao atualizar senha.', true);
+        }
+      });
+
+      document.getElementById('btnCopyAdminSecret').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(mintedSecretEl.textContent.trim());
+          showMsg('Chave copiada!');
+        } catch (_) {}
+      });
+
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(() => refreshTables(showMsg), 8000);
+    }
+
+    async function refreshTables(showMsg) {
       const stResp = await callWorker('/api/status');
       const keysResp = await callWorker('/api/broadcast/keys');
       if (stResp.status === 401 || keysResp.status === 401) {
-        authPill.textContent = 'LOCKED · OWNER KEY OR SESSION';
-        authPill.className = 'hl-pill is-locked';
-        return;
+        lockScreen();
+        return false;
       }
-      authPill.textContent = 'OWNER AUTHENTICATED';
-      authPill.className = 'hl-pill is-live';
+      mountDashboard();
+      if (!showMsg) {
+        const m = document.getElementById('adminMsg');
+        showMsg = (txt, err = false) => { m.hidden = false; m.className = 'hl-msg ' + (err ? 'is-err' : 'is-ok'); m.textContent = txt; };
+      }
 
       const snap = stResp.data || {};
       const c = snap.config || {};
       document.getElementById('cfgMaxSlots').value = c.maxSlots || 32;
       document.getElementById('cfgBatchMs').value = c.batchMs || 2000;
       document.getElementById('cfgSampleHz').value = c.sampleHz || 5;
+      document.getElementById('cfgPublicDisplay').checked = c.publicDisplay !== false;
       document.getElementById('cfgOnlyInRace').checked = Boolean(c.onlyInRace);
       document.getElementById('cfgRequireKey').checked = c.requireApiKey !== false;
 
-      // Active live slots
+      const activeSlotsBody = document.getElementById('activeSlotsBody');
+      const workerKeysBody = document.getElementById('workerKeysBody');
+      const driveKeysBody = document.getElementById('driveKeysBody');
+
       const activeList = snap.active || [];
       if (!activeList.length) {
         activeSlotsBody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Nenhum slot live ativo agora.</td></tr>';
@@ -92,21 +196,17 @@
             <td>${esc(sl.tier)}</td>
             <td><code>${esc(sl.keyId || sl.key || '-')}</code></td>
             <td>${sl.inRace ? 'RACE' : 'ROAM'}</td>
-            <td><button type="button" class="hl-btn is-danger is-sm" data-kick-key="${esc(sl.keyId || '')}" data-kick-nick="${esc(sl.nick)}">KICK</button></td>
+            <td><button type="button" class="hl-btn is-danger is-sm">KICK</button></td>
           `;
           tr.querySelector('button').addEventListener('click', async () => {
-            await callWorker('/api/broadcast/kick', 'POST', {
-              keyId: sl.keyId || '',
-              nick: sl.nick,
-            });
+            await callWorker('/api/broadcast/kick', 'POST', { keyId: sl.keyId || '', nick: sl.nick });
             showMsg(`Slot ${sl.nick} desconectado.`);
-            await loadAll();
+            await refreshTables(showMsg);
           });
           activeSlotsBody.appendChild(tr);
         }
       }
 
-      // Cloudflare DO keys table
       const wKeys = (keysResp.data && keysResp.data.keys) || [];
       if (!wKeys.length) {
         workerKeysBody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">Nenhuma key no Cloudflare DO.</td></tr>';
@@ -128,31 +228,25 @@
             </td>
           `;
           const ub = tr.querySelector('[data-unbind]');
-          if (ub) {
-            ub.addEventListener('click', async () => {
-              await callWorker('/api/broadcast/keys/unbind', 'POST', { keyId: k.keyId });
-              showMsg(`Browser lock resetado para ${k.keyId}.`);
-              await loadAll();
-            });
-          }
+          if (ub) ub.addEventListener('click', async () => {
+            await callWorker('/api/broadcast/keys/unbind', 'POST', { keyId: k.keyId });
+            showMsg(`Browser lock resetado para ${k.keyId}.`);
+            await refreshTables(showMsg);
+          });
           const rv = tr.querySelector('[data-revoke]');
-          if (rv) {
-            rv.addEventListener('click', async () => {
-              const r = await callWorker('/api/broadcast/keys/revoke', 'POST', { keyId: k.keyId });
-              // Also sync revoke to Apps Script if owner session available
-              const sess = localStorage.getItem(STORAGE_SESSION_KEY) || '';
-              if (sess) {
-                fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'adminRevokeLiveApiKey', sessionToken: sess, keyId: k.keyId }) }).catch(() => {});
-              }
-              showMsg(`Key ${k.keyId} revogada! Sockets derrubados: ${(r.data && r.data.disconnected) || 0}`);
-              await loadAll();
-            });
-          }
+          if (rv) rv.addEventListener('click', async () => {
+            const r = await callWorker('/api/broadcast/keys/revoke', 'POST', { keyId: k.keyId });
+            const sess = localStorage.getItem(STORAGE_SESSION_KEY) || '';
+            if (sess) {
+              fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'adminRevokeLiveApiKey', sessionToken: sess, keyId: k.keyId }) }).catch(() => {});
+            }
+            showMsg(`Key ${k.keyId} revogada! Sockets derrubados: ${(r.data && r.data.disconnected) || 0}`);
+            await refreshTables(showMsg);
+          });
           workerKeysBody.appendChild(tr);
         }
       }
 
-      // Optional Apps Script Private Drive DB inspection if sessionToken belongs to owner
       const sess = localStorage.getItem(STORAGE_SESSION_KEY) || '';
       if (sess) {
         try {
@@ -185,26 +279,51 @@
                 await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'adminUnbindLiveApiKey', sessionToken: sess, keyId: dk.keyId }) });
                 await callWorker('/api/broadcast/keys/unbind', 'POST', { keyId: dk.keyId });
                 showMsg(`Unbind aplicado no Drive + Worker para ${dk.keyId}.`);
-                await loadAll();
+                await refreshTables(showMsg);
               });
               const drv = tr.querySelector('[data-d-revoke]');
               if (drv) drv.addEventListener('click', async () => {
                 await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'adminRevokeLiveApiKey', sessionToken: sess, keyId: dk.keyId }) });
                 await callWorker('/api/broadcast/keys/revoke', 'POST', { keyId: dk.keyId });
                 showMsg(`Revogado no Drive + Worker para ${dk.keyId}.`);
-                await loadAll();
+                await refreshTables(showMsg);
               });
               driveKeysBody.appendChild(tr);
             }
           }
         } catch (_) {}
       }
+      return true;
     }
 
-    document.getElementById('adminUnlockForm').addEventListener('submit', async ev => {
+    document.getElementById('adminLoginForm').addEventListener('submit', async ev => {
       ev.preventDefault();
-      const adminKey = document.getElementById('adminKeyInput').value.trim();
-      const sessTok = document.getElementById('adminSessionInput').value.trim();
+      gateMsg.hidden = true;
+      const username = document.getElementById('gateUsername').value.trim();
+      const password = document.getElementById('gatePassword').value;
+      try {
+        const r = await fetch(`${cfg.workerUrl}/api/broadcast/login?room=${encodeURIComponent(cfg.room || 'main')}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+        const d = await r.json().catch(() => ({ ok: false }));
+        if (!r.ok || !d.ok || !d.ticket) {
+          showGateError((d && d.error) || 'Usuário ou senha incorretos.');
+          return;
+        }
+        localStorage.setItem(STORAGE_TICKET_KEY, JSON.stringify({ ticket: d.ticket, email: d.email, expiresAt: d.expiresAt }));
+        document.getElementById('gatePassword').value = '';
+        await refreshTables();
+      } catch (err) {
+        showGateError(String(err.message || err));
+      }
+    });
+
+    document.getElementById('btnAltUnlock').addEventListener('click', async () => {
+      gateMsg.hidden = true;
+      const adminKey = document.getElementById('gateAdminKey').value.trim();
+      const sessTok = document.getElementById('gateSessionTok').value.trim();
       if (sessTok) localStorage.setItem(STORAGE_SESSION_KEY, sessTok);
       const r = await fetch(`${cfg.workerUrl}/api/broadcast/auth?room=${encodeURIComponent(cfg.room || 'main')}`, {
         method: 'POST',
@@ -213,58 +332,20 @@
       });
       const d = await r.json().catch(() => ({ ok: false }));
       if (d && d.ok && d.ticket) {
-        if (adminKey) localStorage.setItem(STORAGE_ADMINKEY, adminKey);
+        if (adminKey) sessionStorage.setItem(STORAGE_ADMINKEY, adminKey);
         localStorage.setItem(STORAGE_TICKET_KEY, JSON.stringify({ ticket: d.ticket, email: d.email, expiresAt: d.expiresAt }));
-        showMsg(`Admin desbloqueado (${d.email}).`);
-        await loadAll();
+        await refreshTables();
       } else {
-        showMsg((d && d.error) || 'Credencial recusada.', true);
+        showGateError((d && d.error) || 'Credencial recusada.');
       }
     });
 
-    document.getElementById('adminCfgForm').addEventListener('submit', async ev => {
-      ev.preventDefault();
-      const payload = {
-        maxSlots: Number(document.getElementById('cfgMaxSlots').value || 32),
-        batchMs: Number(document.getElementById('cfgBatchMs').value || 2000),
-        sampleHz: Number(document.getElementById('cfgSampleHz').value || 5),
-        onlyInRace: document.getElementById('cfgOnlyInRace').checked,
-        requireApiKey: document.getElementById('cfgRequireKey').checked,
-      };
-      const r = await callWorker('/api/broadcast/config', 'POST', payload);
-      if (r.data && r.data.ok) {
-        showMsg(`Config live atualizada! Max Slots: ${r.data.config.maxSlots} · OnlyInRace: ${r.data.config.onlyInRace}`);
-        await loadAll();
-      } else {
-        showMsg((r.data && r.data.error) || 'Falha ao atualizar config.', true);
-      }
-    });
-
-    document.getElementById('adminMintForm').addEventListener('submit', async ev => {
-      ev.preventDefault();
-      const nickname = document.getElementById('adminMintNick').value.trim();
-      const label = document.getElementById('adminMintLabel').value.trim() || 'Admin Test Key';
-      const browserHint = document.getElementById('adminMintBrowser').value;
-      const r = await callWorker('/api/broadcast/keys/mint', 'POST', { nickname, label, browserHint });
-      if (r.data && r.data.ok && r.data.apiKey) {
-        mintedBanner.hidden = false;
-        mintedSecretEl.textContent = r.data.apiKey;
-        showMsg(`API Key ${r.data.record && r.data.record.key_id} impressa para ${nickname || 'Driver'} (${browserHint}).`);
-        await loadAll();
-      } else {
-        showMsg((r.data && r.data.error) || 'Erro ao imprimir API Key.', true);
-      }
-    });
-
-    document.getElementById('btnCopyAdminSecret').addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(mintedSecretEl.textContent.trim());
-        showMsg('Chave copiada!');
-      } catch (_) {}
-    });
-
-    await loadAll();
-    setInterval(loadAll, 8000);
+    // Only auto-enter dashboard if already holds a valid non-expired ticket or admin key
+    if (getTicket() || getAdminKey()) {
+      await refreshTables();
+    } else {
+      lockScreen();
+    }
   }
 
   window.initHorusAdminPage = initHorusAdminPage;

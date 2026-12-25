@@ -8,6 +8,9 @@
   }
 
   async function initHorusKeysPage() {
+    if (new URLSearchParams(location.search).get('embed') === '1') {
+      document.body.classList.add('is-embed');
+    }
     const cfg = await (await fetch('../live-config.json', { cache: 'no-store' })).json();
     const apiUrl = cfg.appsScriptUrl;
 
@@ -180,6 +183,19 @@
       newSecretCard.hidden = true;
       showMsg('Sessão encerrada.');
       await refreshStatus();
+    });
+
+    window.addEventListener('message', async ev => {
+      if (
+        ev.origin !== 'https://www.wotanrace.org' &&
+        ev.origin !== 'https://wotanrace.org' &&
+        ev.origin !== location.origin
+      ) return;
+      const msg = ev.data;
+      if (msg && msg.kind === 'wotan-cross-session' && msg.sessionToken) {
+        localStorage.setItem(STORAGE_SESSION_KEY, String(msg.sessionToken));
+        await refreshStatus();
+      }
     });
 
     await refreshStatus();
