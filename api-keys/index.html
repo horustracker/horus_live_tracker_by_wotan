@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Keys // Horus Live Private Drive DB</title>
+  <link rel="stylesheet" href="../horus.css">
+</head>
+<body>
+  <header class="hl-topbar">
+    <div class="hl-brand">
+      <div class="hl-dot"></div>
+      <div>
+        <h1>KHAN LIVE API KEYS // <span>PRIVATE DRIVE DB</span></h1>
+        <small>Discord Registration + Password Reset Required · 1 Key = 1 Browser</small>
+      </div>
+    </div>
+    <nav class="hl-nav">
+      <a href="../">FULL BAYVIEW (2D/3D)</a>
+      <a href="../outer-ring/">OUTER RING · GOAT (2D/3D)</a>
+      <a href="./" class="is-active">API KEYS (DRIVE DB)</a>
+      <a href="../admin/">ADMIN CONTROL</a>
+    </nav>
+    <div class="hl-authbar">
+      <span id="keyAuthPill" class="hl-pill is-locked">CHECKING…</span>
+      <button type="button" id="btnLogoutKeys" class="hl-btn is-sm">SAIR</button>
+    </div>
+  </header>
+
+  <main class="hl-wrap">
+    <div id="keysMsg" class="hl-msg" hidden></div>
+
+    <div id="newSecretCard" class="hl-card" style="border-color:var(--green);" hidden>
+      <div class="hl-card-head">
+        <h2 style="color:var(--green);">NOVA API KEY GERADA (SALVA NO DRIVE PRIVADO)</h2>
+        <button type="button" id="btnCopySecret" class="hl-btn is-primary is-sm">COPIAR CHAVE</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+        <code id="newSecretCode" style="font-size:14px;padding:8px 12px;background:#0a0914;border:1px solid #2e254d;border-radius:8px;color:#fde68a;word-break:break-all;"></code>
+        <span style="font-size:11.5px;color:var(--muted);">Guarde agora: esta chave vincula permanentemente ao 1º navegador onde conectar. Para Chrome + Firefox, imprima 2 chaves diferentes.</span>
+      </div>
+    </div>
+
+    <section class="hl-grid-2">
+      <div class="hl-card">
+        <div class="hl-card-head">
+          <h2>1. VERIFICAR CONTA (DISCORD + PASSWORD RESET)</h2>
+        </div>
+        <div id="eligPanel" class="hl-msg" style="display:grid;gap:6px;">Carregando elegibilidade…</div>
+
+        <form id="loginForm" style="display:grid;gap:8px;margin-top:6px;">
+          <strong style="font-size:12px;color:#e9d5ff;">Já fez Password Reset? Faça Login:</strong>
+          <div class="hl-grid-2">
+            <label class="hl-field"><span>Nickname ou Email</span><input id="loginNick" type="text" class="hl-input" placeholder="SeuNick" required></label>
+            <label class="hl-field"><span>Senha</span><input id="loginPass" type="password" class="hl-input" placeholder="Sua senha" required></label>
+          </div>
+          <button type="submit" class="hl-btn is-primary">ENTRAR E VALIDAR CONTA →</button>
+        </form>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:8px 0;">
+
+        <div style="display:grid;gap:8px;">
+          <strong style="font-size:12px;color:#ffd666;">Ainda não definiu senha? Claim via Código do Discord:</strong>
+          <div class="hl-grid-2">
+            <label class="hl-field"><span>Nickname no Discord Roster</span><input id="claimNick" type="text" class="hl-input" placeholder="Exact nickname"></label>
+            <label class="hl-field"><span>Código de Reset (Discord Bot)</span><input id="claimCode" type="text" class="hl-input" placeholder="HEX CODE"></label>
+          </div>
+          <button type="button" id="btnVerifyClaim" class="hl-btn is-gold">VALIDAR CÓDIGO DISCORD</button>
+          <div id="claimPassWrap" class="hl-grid-2" hidden>
+            <label class="hl-field"><span>Nova Senha (6-64 chars)</span><input id="claimNewPass" type="password" class="hl-input" placeholder="Escolha uma senha"></label>
+            <button type="button" id="btnSetClaimPass" class="hl-btn is-primary" style="align-self:end;">CONFIRMAR PASSWORD RESET</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hl-card">
+        <div class="hl-card-head">
+          <h2>2. IMPRIMIR NOVA API KEY ÚNICA</h2>
+        </div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.45;">
+          Você pode imprimir <strong>infinitas API Keys</strong> após completar o registro Discord + password reset. No live server há limite de <strong>32 slots simultâneos</strong>. Cada key só funciona em <strong>1 único navegador</strong> (não pode reutilizar no Chrome e Firefox ao mesmo tempo).
+        </p>
+        <form id="mintForm" style="display:grid;gap:10px;margin-top:4px;">
+          <label class="hl-field">
+            <span>Identificação da Chave (Ex: Meu Chrome / Meu Firefox)</span>
+            <input id="mintLabel" type="text" class="hl-input" placeholder="Chrome Desktop" required>
+          </label>
+          <label class="hl-field">
+            <span>Navegador Alvo</span>
+            <select id="mintBrowser" class="hl-select">
+              <option value="chrome">Chrome / Chromium</option>
+              <option value="firefox">Firefox</option>
+              <option value="edge">Edge</option>
+              <option value="opera">Opera</option>
+              <option value="any">Outro</option>
+            </select>
+          </label>
+          <button type="submit" class="hl-btn is-primary" disabled>IMPRIMIR NOVA API KEY →</button>
+        </form>
+
+        <div class="hl-card-head" style="margin-top:8px;">
+          <h2>EXTENSÕES HORUS / KHAN LIVE v1.1.0</h2>
+        </div>
+        <div class="hl-grid-2">
+          <a href="../downloads/wotan-khan-live-chromium-v1.1.0.zip" class="hl-btn is-primary" style="text-align:center;">BAIXAR CHROME .ZIP</a>
+          <a href="../downloads/wotan-khan-live-firefox-v1.1.0.zip" class="hl-btn" style="text-align:center;border-color:#fb923c;">BAIXAR FIREFOX .ZIP</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="hl-card">
+      <div class="hl-card-head">
+        <h2>SUAS API KEYS SALVAS NO BANCO PRIVADO (GOOGLE DRIVE)</h2>
+      </div>
+      <div class="hl-table-wrap">
+        <table class="hl-table">
+          <thead>
+            <tr>
+              <th>Chave</th>
+              <th>Rótulo</th>
+              <th>Navegador</th>
+              <th>Browser Lock</th>
+              <th>Status</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="ownKeysBody">
+            <tr><td colspan="6" style="color:var(--muted);">Faça login acima para visualizar suas chaves.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="../js/horus-keys.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => { window.initHorusKeysPage(); });
+  </script>
+</body>
+</html>

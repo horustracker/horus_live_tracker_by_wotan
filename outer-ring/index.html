@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Outer Ring Bayview // GOAT Circuit 2D &amp; 3D Live</title>
+  <link rel="stylesheet" href="../horus.css">
+</head>
+<body>
+  <header class="hl-topbar">
+    <div class="hl-brand">
+      <div class="hl-dot"></div>
+      <div>
+        <h1>OUTER RING BAYVIEW // <span>GOAT HIGHWAY 27</span></h1>
+        <small>6.2 km Beltway Circuit · Live 2D &amp; 3D Chase Telemetry</small>
+      </div>
+    </div>
+    <nav class="hl-nav">
+      <a href="../">FULL BAYVIEW (2D/3D)</a>
+      <a href="./" class="is-active">OUTER RING · GOAT (2D/3D)</a>
+      <a href="../api-keys/">API KEYS (DRIVE DB)</a>
+      <a href="../admin/">ADMIN CONTROL</a>
+    </nav>
+    <div class="hl-authbar">
+      <span id="slotPill" class="hl-pill">SLOTS 0 / 32</span>
+      <span id="connPill" class="hl-pill is-locked">CHECKING…</span>
+      <button type="button" id="btnOpenOwnerAuth" class="hl-btn is-primary">OWNER AUTH</button>
+    </div>
+  </header>
+
+  <main class="hl-wrap">
+    <section class="hl-layout">
+      <div class="hl-card">
+        <div class="hl-card-head">
+          <h2>HIGHWAY 27 OUTER RING · GOAT CUP BASE (2D + 3D)</h2>
+          <div class="hl-controls">
+            <div class="hl-seg">
+              <button type="button" id="btnMode2d">2D RADAR</button>
+              <button type="button" id="btnMode3d" class="is-active">3D TACTICAL</button>
+            </div>
+            <button type="button" id="btnToggleRibbon" class="hl-btn is-primary">HWY 27 RIBBON</button>
+            <button type="button" id="btnFollow" class="hl-btn">CHASE CAR</button>
+            <button type="button" id="btnResetCam" class="hl-btn">RESET CAM</button>
+          </div>
+        </div>
+
+        <div id="mapStage" class="hl-stage">
+          <canvas id="canvas2d"></canvas>
+          <canvas id="canvas3d"></canvas>
+          <div id="carLabels" class="hl-labels"></div>
+          <div class="hl-hud-overlay">
+            <span id="hudModeChip" class="hl-chip">Outer Ring Bayview · 3D</span>
+            <span id="hudCamChip" class="hl-chip">Hwy 27 Circuit</span>
+            <span class="hl-chip">City Core · Fort Union · Coal Harbor Beltway</span>
+          </div>
+
+          <div id="lockOverlay" class="hl-lock-overlay" hidden>
+            <form id="ownerUnlockForm" class="hl-lock-card">
+              <h3>PRIVATE HORUS STREAM // OWNER LOCK</h3>
+              <p>O stream bruto da Outer Ring Bayview é exclusivo para <strong>wotanrace@gmail.com</strong> e <strong>horustriunfante@gmail.com</strong>.</p>
+              <label class="hl-field">
+                <span>Owner Admin Key (Cloudflare ADMIN_API_KEY)</span>
+                <input id="ownerAdminKeyInput" type="password" class="hl-input" placeholder="Cole sua Admin API Key">
+              </label>
+              <label class="hl-field">
+                <span>OU Apps Script Session Token</span>
+                <input id="ownerSessionInput" type="password" class="hl-input" placeholder="Opcional se já usar Admin Key">
+              </label>
+              <div id="ownerUnlockMsg" class="hl-msg" hidden></div>
+              <button type="submit" class="hl-btn is-primary">DESBLOQUEAR OUTER RING →</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <aside class="hl-card">
+        <div class="hl-card-head">
+          <h2>GOAT CIRCUIT TELEMETRY</h2>
+          <a href="../" class="hl-btn is-sm">← FULL BAYVIEW</a>
+        </div>
+        <div id="driverBoard" class="hl-board">
+          <div class="hl-msg">Aguardando sinais ao vivo na Highway 27 / Bayview…</div>
+        </div>
+
+        <div class="hl-card-head" style="margin-top:6px;">
+          <h2>TESTE MULTI-NAVEGADOR</h2>
+        </div>
+        <p style="font-size:11.5px;color:var(--muted);line-height:1.45;">
+          Instale no Chrome e no Firefox com <strong>2 API Keys diferentes</strong> geradas em <strong>API KEYS</strong>. Clique em qualquer piloto acima para travar a câmera em tempo real.
+        </p>
+        <div class="hl-grid-2">
+          <a href="../downloads/wotan-khan-live-chromium-v1.1.0.zip" class="hl-btn is-primary" style="text-align:center;">CHROME .ZIP</a>
+          <a href="../downloads/wotan-khan-live-firefox-v1.1.0.zip" class="hl-btn" style="text-align:center;border-color:#fb923c;">FIREFOX .ZIP</a>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script src="../js/horus-webgl3d.js"></script>
+  <script src="../js/horus-map.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      window.initHorusMapPage({ modeKey: 'outerRingMap', assetBase: '../', title: 'Outer Ring (GOAT)', defaultView: '2d' });
+    });
+  </script>
+</body>
+</html>

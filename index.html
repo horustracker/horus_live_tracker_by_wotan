@@ -3,53 +3,106 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Wotan Race // KHAN Live Broadcast (32 Slots)</title>
-  <link rel="stylesheet" href="live.css">
+  <title>Horus Live Tracker // Bayview 2D &amp; 3D Live Map</title>
+  <link rel="stylesheet" href="horus.css">
 </head>
 <body>
-  <header class="kl-head">
-    <div>
-      <h1><span>KHAN</span> LIVE TELEMETRY</h1>
-      <p id="klStatus">Connecting…</p>
+  <header class="hl-topbar">
+    <div class="hl-brand">
+      <div class="hl-dot"></div>
+      <div>
+        <h1>HORUS LIVE TRACKER // <span>BAYVIEW 2D+3D</span></h1>
+        <small>Isolated Horustracker · 32-Slot Broadcast Grid</small>
+      </div>
     </div>
-    <div class="kl-tabs">
-      <button type="button" id="btnTabLive" class="kl-tab is-active">LIVE (32)</button>
-      <button type="button" id="btnTabLast10" class="kl-tab">LAST 10</button>
+    <nav class="hl-nav">
+      <a href="./" class="is-active">FULL BAYVIEW (2D/3D)</a>
+      <a href="outer-ring/">OUTER RING · GOAT (2D/3D)</a>
+      <a href="api-keys/">API KEYS (DRIVE DB)</a>
+      <a href="admin/">ADMIN CONTROL</a>
+    </nav>
+    <div class="hl-authbar">
+      <span id="slotPill" class="hl-pill">SLOTS 0 / 32</span>
+      <span id="connPill" class="hl-pill is-locked">CHECKING…</span>
+      <button type="button" id="btnOpenOwnerAuth" class="hl-btn is-primary">OWNER AUTH</button>
     </div>
   </header>
 
-  <main id="viewLive" class="kl-grid">
-    <section class="kl-card kl-map-wrap">
-      <div class="kl-card-head">
-        <strong id="klTrackTitle">Waiting live race…</strong>
-        <span id="klCounters">0/32 active · 0 standby · 0 viewers</span>
+  <main class="hl-wrap">
+    <section class="hl-layout">
+      <div class="hl-card">
+        <div class="hl-card-head">
+          <h2>BAYVIEW METROPOLIS · LIVE RADAR (2D + 3D)</h2>
+          <div class="hl-controls">
+            <div class="hl-seg">
+              <button type="button" id="btnMode2d" class="is-active">2D RADAR</button>
+              <button type="button" id="btnMode3d">3D TACTICAL</button>
+            </div>
+            <button type="button" id="btnToggleRibbon" class="hl-btn is-primary">HWY 27 LOOP</button>
+            <button type="button" id="btnFollow" class="hl-btn">FOLLOW CAR</button>
+            <button type="button" id="btnResetCam" class="hl-btn">RESET CAM</button>
+          </div>
+        </div>
+
+        <div id="mapStage" class="hl-stage">
+          <canvas id="canvas2d"></canvas>
+          <canvas id="canvas3d" style="display:none;"></canvas>
+          <div id="carLabels" class="hl-labels"></div>
+          <div class="hl-hud-overlay">
+            <span id="hudModeChip" class="hl-chip">Full Bayview · 2D</span>
+            <span id="hudCamChip" class="hl-chip">X: -350 Y: -150</span>
+            <span class="hl-chip">Drag: Pan / 3D Orbit · Wheel: Zoom · Shift+Drag: 3D Pan</span>
+          </div>
+
+          <div id="lockOverlay" class="hl-lock-overlay" hidden>
+            <form id="ownerUnlockForm" class="hl-lock-card">
+              <h3>PRIVATE HORUS STREAM // OWNER LOCK</h3>
+              <p>O stream bruto de telemetria ao vivo é exclusivo para <strong>wotanrace@gmail.com</strong> e <strong>horustriunfante@gmail.com</strong>. Desbloqueie com sua Owner Admin Key ou Apps Script Session Token.</p>
+              <label class="hl-field">
+                <span>Owner Admin Key (Cloudflare ADMIN_API_KEY)</span>
+                <input id="ownerAdminKeyInput" type="password" class="hl-input" placeholder="Cole sua Admin API Key">
+              </label>
+              <label class="hl-field">
+                <span>OU Apps Script Session Token</span>
+                <input id="ownerSessionInput" type="password" class="hl-input" placeholder="Opcional se já usar Admin Key">
+              </label>
+              <div id="ownerUnlockMsg" class="hl-msg" hidden></div>
+              <button type="submit" class="hl-btn is-primary">DESBLOQUEAR STREAM LIVE →</button>
+            </form>
+          </div>
+        </div>
       </div>
-      <canvas id="klMap" width="900" height="540"></canvas>
+
+      <aside class="hl-card">
+        <div class="hl-card-head">
+          <h2>ACTIVE RACERS · CHROME / FIREFOX</h2>
+          <a href="outer-ring/" class="hl-btn is-gold is-sm">OUTER RING GOAT →</a>
+        </div>
+        <div id="driverBoard" class="hl-board">
+          <div class="hl-msg">Conectando ao Worker Horus Live…</div>
+        </div>
+
+        <div class="hl-card-head" style="margin-top:6px;">
+          <h2>EXTENSÃO TWITCH LIVE v1.1.0</h2>
+        </div>
+        <p style="font-size:11.5px;color:var(--muted);line-height:1.45;">
+          Cada navegador exige sua própria <strong>API Key única</strong> (ex.: imprima 1 chave pro Chrome e outra pro Firefox em <strong>API KEYS</strong>).
+        </p>
+        <div class="hl-grid-2">
+          <a href="downloads/wotan-khan-live-chromium-v1.1.0.zip" class="hl-btn is-primary" style="text-align:center;">CHROME / EDGE / OPERA .ZIP</a>
+          <a href="downloads/wotan-khan-live-firefox-v1.1.0.zip" class="hl-btn" style="text-align:center;border-color:#fb923c;">FIREFOX .ZIP</a>
+        </div>
+        <a href="api-keys/" class="hl-btn is-gold" style="text-align:center;">IMPRIMIR NOVA API KEY (DRIVE DB) →</a>
+      </aside>
     </section>
-    <aside class="kl-card">
-      <div class="kl-card-head">
-        <strong>ACTIVE GRID (PRIORITY ORDER)</strong>
-        <span class="kl-legend">KHAN &gt; TOP 100 &gt; PRE-KHAN</span>
-      </div>
-      <div id="klBoard" class="kl-board"></div>
-    </aside>
   </main>
 
-  <main id="viewLast10" class="kl-last10" hidden>
-    <div class="kl-card">
-      <div class="kl-card-head"><strong>LAST 10 RECORDED RACES (CIRCULAR BUFFER)</strong></div>
-      <div id="klLast10List" class="kl-l10-list"></div>
-    </div>
-    <div class="kl-card kl-map-wrap">
-      <div class="kl-card-head">
-        <strong id="klReplayTitle">Select a race to replay</strong>
-        <button type="button" id="btnReplayPlay" class="kl-tab" disabled>▶ PLAY</button>
-      </div>
-      <canvas id="klReplayMap" width="900" height="460"></canvas>
-      <input type="range" id="klReplaySeek" min="0" max="100" value="0" style="width:100%;">
-    </div>
-  </main>
-
-  <script src="live.js"></script>
+  <script src="js/horus-webgl3d.js"></script>
+  <script src="js/horus-map.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      window.initHorusMapPage({ modeKey: 'fullMap', assetBase: './', title: 'Full Bayview', defaultView: '2d' });
+    });
+  </script>
 </body>
 </html>
